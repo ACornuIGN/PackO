@@ -53,8 +53,9 @@ describe('route/cache.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("Le paramètre 'name' est requis.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'name' est requis.");
             done();
           });
       });
@@ -112,8 +113,9 @@ describe('route/cache.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("Le paramètre 'list_OPI' est requis.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'list_OPI' est requis.");
             done();
           });
       });
@@ -144,8 +146,9 @@ describe('route/cache.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("Le paramètre 'idCache' n'est pas valide.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'idCache' n'est pas valide.");
             done();
           });
       });

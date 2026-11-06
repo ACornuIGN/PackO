@@ -675,7 +675,7 @@ async function undo(req, _res, next) {
   });
   if (errors.length > 0) {
     req.error = {
-      msg: errors,
+      msg: errors.join('\n'),
       code: 404,
       function: 'undo',
     };
@@ -728,9 +728,16 @@ async function undo(req, _res, next) {
     }
   });
 
-  const result = await db.deactivatePatch(req.client, lastPatchId);
-
-  debug(result.rowCount);
+  try {
+    const result = await db.deactivatePatch(req.client, lastPatchId);
+    debug(result.rowCount);
+  } catch (error) {
+    req.error = {
+      msg: error.toString(),
+      code: 404,
+      function: 'undo',
+    };
+  }
 
   // req.selectedBranch.unactivePatches.features = req.selectedBranch.unactivePatches.features
   //   .concat(
@@ -851,8 +858,16 @@ async function redo(req, _res, next) {
   // debug('features in activePatches:', req.selectedBranch.activePatches.features.length);
   // debug('features in unactivePatches:', req.selectedBranch.unactivePatches.features.length);
 
-  const result = await db.reactivatePatch(req.client, patchIdRedo);
-  debug(result.rowCount);
+  try {
+    const result = await db.reactivatePatch(req.client, patchIdRedo);
+    debug(result.rowCount);
+  } catch (error) {
+    req.error = {
+      msg: error.toString(),
+      code: 404,
+      function: 'undo',
+    };
+  }
 
   debug('fin du redo');
   req.result = { json: `redo: patch ${patchNumRedo} réappliqué`, code: 200 };

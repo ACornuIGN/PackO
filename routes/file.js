@@ -25,16 +25,10 @@ async (req, res, next) => {
   const { typefile, cachePath } = params;
   try {
     if (!fs.existsSync(cachePath)) {
-      const err = new Error();
-      err.code = 404;
-      err.json = {
-        status: createErrMsg.missingDir(cachePath),
-        errors: [{
-          localisation: 'GET /json/{filetype}',
-          param: 'cachePath',
-          value: cachePath,
-          msg: createErrMsg.missingDir(typefile),
-        }],
+      const err = {
+        code: 404,
+        function: 'cachePath',
+        msg: createErrMsg.missingDir(cachePath),
       };
       throw err;
     }
@@ -42,16 +36,10 @@ async (req, res, next) => {
     const filePath = pathMod.join(cachePath, `${typefile}.json`);
 
     if (!fs.existsSync(filePath)) {
-      const err = new Error();
-      err.code = 404;
-      err.json = {
-        status: createErrMsg.missingFile(`${typefile}.json`),
-        errors: [{
-          localisation: 'GET /json/{filetype}',
-          param: 'filetype',
-          value: `${typefile}`,
-          msg: createErrMsg.missingFile(`${typefile}.json`),
-        }],
+      const err = {
+        code: 404,
+        function: 'filetype',
+        msg: createErrMsg.missingFile(`${typefile}.json`),
       };
       throw err;
     }

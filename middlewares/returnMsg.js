@@ -4,8 +4,9 @@ module.exports = function returnMsg(req, res) {
   debug('>>returnMsg');
   if (req.error) {
     debug(' => req.error');
+    debug(req.error);
     res.status(req.error.code ? req.error.code : 500)
-      .json(req.error.json ? req.error.json : req.error);
+      .json(req.error);
   } else if (req.result.json) {
     debug(' => req.result.json:');
     debug(req.result.json);

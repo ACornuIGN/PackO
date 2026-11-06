@@ -21,7 +21,11 @@ async function getProcesses(req, _res, next) {
     }
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      function: 'getProcesses',
+      code: 406,
+    };
   }
   next();
 }

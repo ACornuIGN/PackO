@@ -41,10 +41,6 @@ async function postCache(req, _res, next) {
   try {
     const newCache = await db.insertCache(req.client, name, path, cacheCrs);
     const nbOpiInserted = await db.insertListOpi(req.client, newCache.id, overviews.list_OPI);
-    if (nbOpiInserted !== Object.keys(overviews.list_OPI).length) {
-      // TODO test REGRESS
-      throw new Error('error when adding OPI in base');
-    }
     req.result = {
       json: {
         id_cache: newCache.id,
@@ -58,14 +54,16 @@ async function postCache(req, _res, next) {
     debug('Error ', error);
     if (error.constraint === 'caches_name_key') {
       req.error = {
-        json: {
-          msg: 'A cache with this name already exists.',
-          function: 'insertCache',
-        },
+        msg: 'A cache with this name already exists.',
+        function: 'insertCache',
         code: 406,
       };
     } else {
-      req.error = error;
+      req.error = {
+        msg: error.toString(),
+        function: 'insertCache',
+        code: 406,
+      };
     }
   }
   debug('  next>>');
@@ -86,7 +84,11 @@ async function deleteCache(req, _res, next) {
     req.result = { json: `cache '${cacheName}' détruit`, code: 200 };
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      function: 'deleteCache',
+      code: 406,
+    };
   }
   debug('  next>>');
   next();

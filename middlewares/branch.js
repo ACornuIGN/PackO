@@ -26,7 +26,11 @@ async function getBranches(req, _res, next) {
     }
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      function: 'getBranches',
+      code: 406,
+    };
   }
   debug('  next>>');
   next();
@@ -48,14 +52,16 @@ async function postBranch(req, _res, next) {
     debug(error);
     if (error.constraint === 'branches_name_id_cache_key') {
       req.error = {
-        json: {
-          msg: 'A branch with this name already exists.',
-          function: 'insertBranch',
-        },
+        msg: 'A branch with this name already exists.',
+        function: 'insertBranch',
         code: 406,
       };
     } else {
-      req.error = error;
+      req.error = {
+        msg: error.toString(),
+        function: 'postBranch',
+        code: 406,
+      };
     }
   }
   debug('  next>>');
@@ -73,20 +79,14 @@ async function deleteBranch(req, _res, next) {
 
   try {
     const branchName = await db.deleteBranch(req.client, idBranch);
-    if (branchName === null) {
-      req.error = {
-        json: {
-          msg: `Branch '${idBranch}' can't be deleted.`,
-          function: 'deleteBranch',
-        },
-        code: 406,
-      };
-    } else {
-      req.result = { json: `branche '${branchName}' détruite`, code: 200 };
-    }
+    req.result = { json: `branche '${branchName}' détruite`, code: 200 };
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      function: 'deleteBranch',
+      code: 406,
+    };
   }
   debug('  next>>');
   next();
@@ -261,7 +261,11 @@ async function getCachePath(req, _res, next) {
     req.dir_cache = await db.getCachePath(req.client, idBranch);
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      function: 'getCachePath',
+      code: 406,
+    };
   }
   debug('  next>>');
   next();

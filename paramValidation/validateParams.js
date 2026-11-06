@@ -10,10 +10,8 @@ module.exports = function validateParams(req, res, next) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     req.error = {
-      json: errors.array().map((error) => ({
-        status: error.msg,
-        error,
-      })),
+      error: errors.array(),
+      function: 'validateParams',
       code: 400,
     };
   }

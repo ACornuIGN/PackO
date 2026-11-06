@@ -35,8 +35,9 @@ describe('routes/processQueue.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("Le paramètre 'idProcess' n'est pas valide.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'idProcess' n'est pas valide.");
             done();
           });
       });

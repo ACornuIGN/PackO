@@ -60,7 +60,11 @@ function getGraph(req, _res, next) {
               code: 200,
             };
           } catch (error) {
-            req.result = { json: { msg: error.message }, code: 404 };
+            req.error = {
+              msg: error.message,
+              code: 404,
+              function: 'getColor',
+            };
           }
         } else {
           req.result = { json: { msg: 'out of graph' }, code: 244 };
@@ -69,7 +73,11 @@ function getGraph(req, _res, next) {
       });
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      function: 'getGraph',
+      code: 406,
+    };
     next();
   }
 }

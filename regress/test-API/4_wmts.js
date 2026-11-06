@@ -81,8 +81,9 @@ describe('route/wmts.js', () => {
           should.not.exist(err);
           res.should.have.status(400);
           const resJson = JSON.parse(res.text);
-          resJson.should.be.an('array').to.have.lengthOf(1);
-          resJson[0].should.have.property('status').equal("'OTHER': unsupported SERVICE value");
+          resJson.should.have.property('error');
+          resJson.error.should.be.a('array').to.have.lengthOf(1);
+          resJson.error[0].should.have.property('msg').equal("'OTHER': unsupported SERVICE value");
           done();
         });
     });
@@ -97,8 +98,9 @@ describe('route/wmts.js', () => {
           should.not.exist(err);
           res.should.have.status(400);
           const resJson = JSON.parse(res.text);
-          resJson.should.be.an('array').to.have.lengthOf(1);
-          resJson[0].should.have.property('status').equal("'Other': unsupported REQUEST value");
+          resJson.should.have.property('error');
+          resJson.error.should.be.a('array').to.have.lengthOf(1);
+          resJson.error[0].should.have.property('msg').equal("'Other': unsupported REQUEST value");
           done();
         });
     });
@@ -131,8 +133,9 @@ describe('route/wmts.js', () => {
           should.not.exist(err);
           res.should.have.status(400);
           const resJson = JSON.parse(res.text);
-          resJson.should.be.an('array').to.have.lengthOf(1);
-          resJson[0].should.have.property('status').equal("'image/autre': unsupported FORMAT value");
+          resJson.should.have.property('error');
+          resJson.error.should.be.a('array').to.have.lengthOf(1);
+          resJson.error[0].should.have.property('msg').equal("'image/autre': unsupported FORMAT value");
           done();
         });
     });
@@ -246,8 +249,9 @@ describe('route/wmts.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("'other': unsupported LAYER value");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("'other': unsupported LAYER value");
             done();
           });
       });
@@ -274,8 +278,9 @@ describe('route/wmts.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("'other': unsupported STYLE value");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("'other': unsupported STYLE value");
             done();
           });
       });
@@ -302,8 +307,9 @@ describe('route/wmts.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status')
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg')
               .equal("'Other_Xcm': unsupported TILEMATRIXSET value");
             done();
           });
@@ -356,8 +362,9 @@ describe('route/wmts.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("Le paramètre 'TILEMATRIX' n'est pas valide.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'TILEMATRIX' n'est pas valide.");
             done();
           });
       });
@@ -407,7 +414,7 @@ describe('route/wmts.js', () => {
           should.not.exist(err);
           res.should.have.status(400);
           const resJson = JSON.parse(res.text);
-          resJson.should.have.property('status').equal('out of bounds');
+          resJson.should.have.property('msg').equal('out of bounds');
           done();
         });
     });

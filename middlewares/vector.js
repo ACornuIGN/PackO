@@ -27,12 +27,11 @@ async function getVectors(req, _res, next) {
     }
   } catch (error) {
     debug(error);
-    req.error = error;
-    // req.error = {
-    //   msg: error,
-    //   code: 406,
-    //   function: 'getVectors',
-    // };
+    req.error = {
+      msg: error.toString(),
+      code: 406,
+      function: 'getVectors',
+    };
   }
   debug('  next>>');
   next();
@@ -56,12 +55,11 @@ async function getVector(req, _res, next) {
     req.result = { json: vector, code: 200 };
   } catch (error) {
     debug(error);
-    req.error = error;
-    // req.error = {
-    //   msg: error,
-    //   code: 406,
-    //   function: 'getVector',
-    // };
+    req.error = {
+      msg: error.toString(),
+      code: 406,
+      function: 'getVector',
+    };
   }
   debug('  next>>');
   next();
@@ -103,20 +101,17 @@ async function postVector(req, _res, next) {
     // to adapte later on
     if (error.constraint === 'styles_name') {
       req.error = {
-        json: {
-          msg: 'A vector with this name already exists.',
-          function: 'insertVector',
-        },
+        msg: 'A vector with this name already exists.',
+        function: 'insertVector',
         code: 406,
       };
     } else {
-      req.error = error;
+      req.error = {
+        msg: error.toString(),
+        code: 406,
+        function: 'postVector',
+      };
     }
-    // req.error = {
-    //   msg: error,
-    //   code: 406,
-    //   function: 'postVector',
-    // };
   }
   debug('  next>>');
   next();
@@ -136,7 +131,11 @@ async function deleteVector(req, _res, next) {
     req.result = { json: `vecteur '${vector.name}' détruit (sur la branche '${vector.branch_name}')`, code: 200 };
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      code: 406,
+      function: 'deleteVector',
+    };
   }
   debug('  next>>');
   next();
@@ -159,7 +158,11 @@ async function getFeatures(req, _res, next) {
     }
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      code: 406,
+      function: 'getFeatures',
+    };
   }
   debug('  next>>');
   next();
@@ -179,7 +182,11 @@ async function updateAlert(req, _res, next) {
     req.result = { json: `feature '${vector.id_feature}' mis à jour`, code: 200 };
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      code: 406,
+      function: 'updateAlert',
+    };
   }
   debug('  next>>');
   next();
@@ -214,7 +221,11 @@ async function addRemark(req, _res, next) {
     };
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      code: 406,
+      function: 'addRemark',
+    };
   }
   debug('  next>>');
   next();
@@ -242,7 +253,11 @@ async function delRemark(req, _res, next) {
     };
   } catch (error) {
     debug(error);
-    req.error = error;
+    req.error = {
+      msg: error.toString(),
+      code: 406,
+      function: 'delRemark',
+    };
   }
   debug('  next>>');
   next();

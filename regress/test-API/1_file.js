@@ -21,8 +21,9 @@ describe('routes/file.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("Le paramètre 'typefile' n'est pas valide.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'typefile' n'est pas valide.");
             done();
           });
       });
@@ -37,8 +38,9 @@ describe('routes/file.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("Le paramètre 'cachePath' est requis.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'cachePath' est requis.");
             done();
           });
       });
@@ -51,10 +53,10 @@ describe('routes/file.js', () => {
           .query({ cachePath: 'testPath' })
           .end((err, res) => {
             should.not.exist(err);
-            res.should.be.a('object');
             res.should.have.status(404);
-            res.body.should.be.a('object');
-            res.body.should.have.property('status').equal("Le dossier demandé (testPath) n'existe pas");
+            const resJson = JSON.parse(res.text);
+            resJson.should.be.a('object');
+            resJson.should.have.property('msg').equal("Le dossier demandé (testPath) n'existe pas");
             done();
           });
       });
@@ -67,11 +69,10 @@ describe('routes/file.js', () => {
           .query({ cachePath: './regress/data' })
           .end((err, res) => {
             should.not.exist(err);
-            res.should.be.a('object');
             res.should.have.status(404);
-            res.body.should.be.a('object');
-            res.body.should.have.property('status').equal("Le fichier demandé (test.json) n'existe pas");
-
+            const resJson = JSON.parse(res.text);
+            resJson.should.be.a('object');
+            resJson.should.have.property('msg').equal("Le fichier demandé (test.json) n'existe pas");
             done();
           });
       });

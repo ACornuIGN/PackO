@@ -299,10 +299,8 @@ function wmts(req, _res, next) {
 
       if (!fs.existsSync(url)) {
         req.error = {
-          json: {
-            status: 'out of bounds',
-            localisation: 'GetFeatureInfo',
-          },
+          msg: 'out of bounds',
+          function: 'GetFeatureInfo',
           code: 400,
         };
         next();
@@ -341,10 +339,8 @@ function wmts(req, _res, next) {
         })
         .catch(() => {
           req.error = {
-            json: {
-              status: 'out of bounds',
-              localisation: 'GetFeatureInfo',
-            },
+            msg: 'out of bounds',
+            function: 'GetFeatureInfo',
             code: 400,
           };
           next();

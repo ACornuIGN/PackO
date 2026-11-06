@@ -143,8 +143,9 @@ describe('route/branch.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("Le paramètre 'idCache' n'est pas valide.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'idCache' n'est pas valide.");
             done();
           });
       });
@@ -182,8 +183,9 @@ describe('route/branch.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("Le paramètre 'idCache' n'est pas valide.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'idCache' n'est pas valide.");
             done();
           });
       });
@@ -222,9 +224,10 @@ describe('route/branch.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(2);
-            resJson[0].should.have.property('status').equal("Le paramètre 'idBase' n'est pas valide.");
-            resJson[1].should.have.property('status').equal("Le paramètre 'idBranch' n'est pas valide.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(2);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'idBase' n'est pas valide.");
+            resJson.error[1].should.have.property('msg').equal("Le paramètre 'idBranch' n'est pas valide.");
             done();
           });
       });
@@ -418,7 +421,7 @@ describe('route/branch.js', () => {
             should.not.exist(err);
             res.should.have.status(406);
             const resJson = JSON.parse(res.text);
-            resJson.should.have.property('msg').equal(`Branch '${idBranch.orig}' can't be deleted.`);
+            resJson.should.have.property('msg').equal(`Error: Failed to delete Branch '${idBranch.orig}'.`);
             done();
           });
       });
@@ -432,8 +435,9 @@ describe('route/branch.js', () => {
             should.not.exist(err);
             res.should.have.status(400);
             const resJson = JSON.parse(res.text);
-            resJson.should.be.an('array').to.have.lengthOf(1);
-            resJson[0].should.have.property('status').equal("Le paramètre 'idBranch' n'est pas valide.");
+            resJson.should.have.property('error');
+            resJson.error.should.be.a('array').to.have.lengthOf(1);
+            resJson.error[0].should.have.property('msg').equal("Le paramètre 'idBranch' n'est pas valide.");
             done();
           });
       });

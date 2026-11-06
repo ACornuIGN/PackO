@@ -33,7 +33,7 @@ async function insertCache(pgClient, name, path, crs) {
     [name, path, crs],
   );
   if (results.rowCount === 1) return results.rows[0];
-  throw new Error('failed to insert');
+  throw new Error(`Failed to insert cache '${name}'.`);
 }
 
 async function deleteCache(pgClient, idCache) {
@@ -43,7 +43,7 @@ async function deleteCache(pgClient, idCache) {
     [idCache],
   );
   if (results.rowCount === 1) return results.rows[0].name;
-  throw new Error('failed to delete');
+  throw new Error(`Failed to delete cache id ${idCache}.`);
 }
 
 async function insertListOpi(pgClient, idCache, listOpi) {
@@ -62,7 +62,8 @@ async function insertListOpi(pgClient, idCache, listOpi) {
   });
   const sqlRequest = format('INSERT INTO opi (id_cache, name, color, date, time_ut, with_rgb, with_ir) VALUES %L', values);
   const results = await pgClient.query(sqlRequest);
-  return results.rowCount;
+  if (results.rowCount === Object.keys(listOpi).length) return results.rowCount;
+  throw new Error(`Failed to insert listOpi in cache ${idCache}.`);
 }
 
 async function getCache(pgClient, idBranch) {
@@ -72,7 +73,7 @@ async function getCache(pgClient, idBranch) {
     [idBranch],
   );
   if (results.rowCount === 1) return results.rows[0];
-  throw new Error('idBranch non valide');
+  throw new Error(`Invalide id branch '${idBranch}'.`);
 }
 
 async function getCachePath(pgClient, idBranch) {
@@ -82,7 +83,7 @@ async function getCachePath(pgClient, idBranch) {
     [idBranch],
   );
   if (results.rowCount === 1) return results.rows[0].path;
-  throw new Error('idBranch non valide');
+  throw new Error(`Invalide id branch '${idBranch}'.`);
 }
 
 async function getBranches(pgClient, idCache) {
@@ -108,7 +109,7 @@ async function insertBranch(pgClient, name, idCache) {
     [name, idCache],
   );
   if (results.rowCount === 1) return results.rows[0].id;
-  throw new Error('failed to insert branch');
+  throw new Error(`Failed to insert branch '${name}'.`);
 }
 
 async function deleteBranch(pgClient, idBranch) {
@@ -117,7 +118,8 @@ async function deleteBranch(pgClient, idBranch) {
     "DELETE FROM branches WHERE id=$1 AND name<>'orig' RETURNING name",
     [idBranch],
   );
-  return results.rows.length > 0 ? results.rows[0].name : null;
+  if (results.rows.length === 1) return results.rows[0].name;
+  throw new Error(`Failed to delete Branch '${idBranch}'.`);
 }
 
 async function getActivePatches(pgClient, idBranch, nbPatches) {
@@ -201,7 +203,7 @@ async function getOPIFromColor(pgClient, idBranch, color) {
   );
   debug(results.rows);
   if (results.rowCount !== 1) {
-    throw new Error(`on a trouvé ${results.rowCount} opi pour la couleur '${color}'`);
+    throw new Error(`We found ${results.rowCount} opi for the color '${color}'.`);
   }
   return results.rows[0];
 }
@@ -214,7 +216,7 @@ async function getOPIFromNames(pgClient, idBranch, names) {
   );
   debug(results.rows);
   if (results.rowCount !== names.length) {
-    throw new Error(`on a trouvé ${results.rowCount} opi pour ${names.length} noms demandés`);
+    throw new Error(`We found ${results.rowCount} opi for ${names.length} names asking.`);
   }
   return results.rows;
 }
@@ -236,7 +238,7 @@ async function getCacheCrsFromIdBranch(pgClient, idBranch) {
   debug(`    ~~getCacheCrs (idBranch: ${idBranch})`);
   const results = await pgClient.query('SELECT crs FROM caches WHERE id=(SELECT id_cache FROM branches WHERE id=$1)', [idBranch]);
   if (results.rowCount !== 1) {
-    throw new Error(`on a trouvé ${results.rowCount} crs pour le idBranch '${idBranch}'`);
+    throw new Error(`We found ${results.rowCount} crs for id branch '${idBranch}'.`);
   }
   return results.rows[0];
 }
@@ -253,7 +255,7 @@ async function insertPatch(pgClient, idBranch, geometry, idOpi, isAuto) {
 
   const results = await pgClient.query(sql);
   if (results.rowCount !== 1) {
-    throw new Error('failed to insert patch');
+    throw new Error('Failed to insert patch.');
   }
 
   return results.rows[0];
@@ -269,7 +271,8 @@ async function deactivatePatch(pgClient, idPatch) {
     sql,
   );
 
-  return results;
+  if (results.rowCount === 1) return results;
+  throw new Error(`Failed to deactivate patch ${idPatch}.`);
 }
 
 async function reactivatePatch(pgClient, idPatch) {
@@ -282,7 +285,8 @@ async function reactivatePatch(pgClient, idPatch) {
     sql,
   );
 
-  return results;
+  if (results.rowCount === 1) return results;
+  throw new Error(`Failed to reactivate patch ${idPatch}.`);
 }
 
 async function deletePatches(pgClient, idBranch) {
@@ -323,7 +327,8 @@ async function insertSlabs(pgClient, idPatch, slabs) {
     sql,
   );
 
-  return results.rows;
+  if (results.rowCount > 0) return results.rows;
+  throw new Error(`Failed insert Slabs for patch ${idPatch}`);
 }
 
 async function getLayers(pgClient, idBranch) {
@@ -361,7 +366,7 @@ async function getLayer(pgClient, idVector) {
   const results = await pgClient.query(sql);
 
   if (results.rowCount !== 1) {
-    throw new Error(`layer ${idVector} non trouvé`);
+    throw new Error(`Layer id ${idVector} not found.`);
   }
   // cas ou il n'y a pas de feature en base
   if (results.rows[0].geojson.features === null) {
@@ -388,7 +393,7 @@ async function insertLayer(pgClient, idBranch, geojson, metadonnees) {
 
   debug('      ', sqlInsertStyle);
   results = await pgClient.query(sqlInsertStyle);
-
+  if (results.rowCount === 0) throw new Error('Failed to insert style.');
   // end STYLE
   /// /////////////////
 
@@ -402,6 +407,7 @@ async function insertLayer(pgClient, idBranch, geojson, metadonnees) {
 
   debug('      ', sqlInsertLayer);
   results = await pgClient.query(sqlInsertLayer);
+  if (results.rowCount === 0) throw new Error('Failed to insert layer.');
 
   const idNewLayer = results.rows[0].id_layer;
 
@@ -419,6 +425,7 @@ async function insertLayer(pgClient, idBranch, geojson, metadonnees) {
 
   debug('      ', sqlInsertFeatures);
   results = await pgClient.query(sqlInsertFeatures);
+  if (results.rowCount === 0) throw new Error('Failed to insert features.');
 
   if (Object.keys(geojson.features[0].properties).includes('comment')) {
     const temp = results.rows.map((feature) => ({
@@ -433,7 +440,8 @@ async function insertLayer(pgClient, idBranch, geojson, metadonnees) {
     temp);
 
     debug('      ', sqlInsertFeaturesCtrs);
-    await pgClient.query(sqlInsertFeaturesCtrs);
+    const resultsFCtre = await pgClient.query(sqlInsertFeaturesCtrs);
+    if (resultsFCtre.rowCount === 0) throw new Error('Failed to insert feature_ctrs.');
   }
 
   return {
@@ -465,7 +473,7 @@ async function deleteLayer(pgClient, idVector) {
   /// /////////////////
 
   if (results.rowCount !== 1) {
-    throw new Error(`failed to delete layer ${idVector}`);
+    throw new Error(`Failed to delete layer id ${idVector}.`);
   }
   return results.rows[0];
 }
@@ -491,7 +499,7 @@ async function createProcess(pgClient, description) {
     sql,
   );
   if (results.rowCount !== 1) {
-    throw new Error('failed to create process');
+    throw new Error(`Failed to create process : ${description}`);
   }
   return results.rows[0].id;
 }
@@ -502,9 +510,12 @@ async function finishProcess(pgClient, status, idProcess, result) {
   const sql = format('UPDATE processes SET end_date=NOW(), status=%L, result=%L WHERE id=%L', status, result, idProcess);
   debug(sql);
 
-  await pgClient.query(
+  const resultQuery = await pgClient.query(
     sql,
   );
+  if (resultQuery.rowCount === 0) {
+    throw new Error(`Process ${idProcess} not updated.`);
+  }
 }
 
 async function getFeatures(pgClient, idLayer) {
@@ -515,6 +526,9 @@ async function getFeatures(pgClient, idLayer) {
       'SELECT id FROM features WHERE id_layer=$1 ORDER BY id ASC',
       [idLayer],
     );
+    if (results.rowCount === 0) {
+      throw new Error(`Invalide id layer ${idLayer}.`);
+    }
   } else {
     results = await pgClient.query(
       'SELECT id, id_layer FROM features',
@@ -548,7 +562,8 @@ async function updateAlert(pgClient, idFeature, status, comment) {
   debug(sqlInsertFeatureCtr);
   const results = await pgClient.query(sqlInsertFeatureCtr);
 
-  return results.rows[0];
+  if (results.rowCount === 1) return results.rows[0];
+  throw new Error(`Failed to update feature id ${idFeature}.`);
 }
 
 async function insertFeature(pgClient, idLayer, geometry) {
@@ -566,7 +581,8 @@ async function insertFeature(pgClient, idLayer, geometry) {
   debug('      ', sqlInsertFeature);
   const results = await pgClient.query(sqlInsertFeature);
 
-  return results.rows[0];
+  if (results.rowCount === 1) return results.rows[0];
+  throw new Error('Failed to insert feature.');
 }
 
 async function deleteFeature(pgClient, idFeature) {
@@ -581,8 +597,8 @@ async function deleteFeature(pgClient, idFeature) {
 
   debug('      ', sqlDeleteFeature);
   const results = await pgClient.query(sqlDeleteFeature);
-
-  return results.rows[0];
+  if (results.rowCount === 1) return results.rows[0];
+  throw new Error(`Failed to delete feature id ${idFeature}.`);
 }
 
 module.exports = {
